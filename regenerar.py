@@ -44,25 +44,30 @@ def main():
         if num not in idx:
             idx[num] = [rid[:2], routes[rid]]
 
-    porfecha = collections.defaultdict(lambda: collections.defaultdict(lambda: collections.defaultdict(dict)))
-    paradas = collections.defaultdict(dict)
+    # paradas completas por viaje (trip_id), luego se deduplica por numero de tren
+    portrip = collections.defaultdict(list)
     for row in dr(z, "stop_times.txt"):
         tid = row["trip_id"].strip()
         if tid not in trips:
             continue
-        sv = trips[tid][1]
-        f = svc.get(sv)
-        if f not in fechas:
+        if svc.get(trips[tid][1]) not in fechas:
             continue
+        sid = row["stop_id"].strip()
+        hora = (row["arrival_time"] or row["departure_time"]).strip()[:5]
+        portrip[tid].append((int(row["stop_sequence"]), "s" + sid, hora))
+
+    porfecha = collections.defaultdict(lambda: collections.defaultdict(lambda: collections.defaultdict(dict)))
+    paradas = collections.defaultdict(dict)
+    for tid, ps in portrip.items():
+        f = svc.get(trips[tid][1])
         rid = trips[tid][0]
         num, lin, nuc = tid[5:10], routes[rid], rid[:2]
         if num in porfecha[nuc][f].setdefault(lin, {}):
             continue
-        sid = row["stop_id"].strip()
-        hora = (row["arrival_time"] or row["departure_time"]).strip()[:5]
-        e = porfecha[nuc][f][lin].setdefault(num, {"d": "", "p": []})
-        e["p"].append(("s" + sid, hora, int(row["stop_sequence"])))
-        paradas[nuc]["s" + sid] = stops.get(sid, sid)
+        ps = sorted(ps)
+        porfecha[nuc][f][lin][num] = {"d": "", "p": ps}
+        for _, sid, _h in ps:
+            paradas[nuc][sid] = stops.get(sid[1:], sid)
 
     for nuc, fechasn in porfecha.items():
         salida = {}
