@@ -76,9 +76,9 @@ def main():
             for lin, trenes in lineas.items():
                 salida["f" + f][lin] = {"trenes": {}}
                 for num, v in trenes.items():
-                    ps = [p for p in sorted(v["p"], key=lambda x: x[2])]
-                    primero = stops.get(ps[0][0][1:], ps[0][0])
-                    ultimo = stops.get(ps[-1][0][1:], ps[-1][0])
+                    ps = [p for p in sorted(v["p"], key=lambda x: x[0])]
+                    primero = stops.get(ps[0][1][1:], ps[0][1])
+                    ultimo = stops.get(ps[-1][1][1:], ps[-1][1])
                     salida["f" + f][lin]["trenes"]["n" + num] = {
                         "d": f"{primero} - {ultimo}",
                         "p": [[p[0], p[1]] for p in ps],
