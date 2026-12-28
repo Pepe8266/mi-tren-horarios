@@ -89,24 +89,31 @@ def main():
             json.dump(obj, fh, ensure_ascii=False, separators=(",", ":"))
         print("cer_" + nuc + ".json", len(salida), "fechas")
         try:
+            nombres_inv = {v: k for k, v in paradas[nuc].items()}
             for fk, linobj in salida.items():
-                dlin = {}
+                orig = {}
                 for lin, lobj in linobj.items():
-                    uu = []
-                    trs = {}
                     for num, tobj in lobj["trenes"].items():
                         parr = tobj["p"]
-                        for pp in parr:
-                            if pp[0] not in uu:
-                                uu.append(pp[0])
-                        trs[num] = {"p": parr, "q": "|".join([pp[0] for pp in parr])}
-                    dlin[lin] = {"u": "|".join(uu), "trenes": trs}
-                dd = {"nucleo": nuc, "fecha": fk, "paradas": paradas[nuc], "lineas": dlin}
-                with open("d_" + nuc + "_" + fk + ".json", "w", encoding="utf-8") as fh:
+                        m = len(parr)
+                        for i in range(m - 1):
+                            o = parr[i][0]
+                            if o not in orig:
+                                orig[o] = {}
+                            for j in range(i + 1, m):
+                                d = parr[j][0]
+                                if d not in orig[o]:
+                                    orig[o][d] = []
+                                orig[o][d].append([parr[i][1], parr[j][1], num])
+                for o in orig:
+                    for d in orig[o]:
+                        orig[o][d].sort()
+                dd = {"nucleo": nuc, "fecha": fk, "nombres": nombres_inv, "origenes": orig}
+                with open("s_" + nuc + "_" + fk + ".json", "w", encoding="utf-8") as fh:
                     json.dump(dd, fh, ensure_ascii=False, separators=(",", ":"))
-            print("diarios " + nuc + ": " + str(len(salida)))
+            print("indice salidas " + nuc + ": " + str(len(salida)))
         except Exception as e:
-            print("AVISO diarios:", e)
+            print("AVISO indice:", e)
 
     with open("indice_trenes.json", "w", encoding="utf-8") as fh:
         json.dump({"generado": hoy.isoformat(), "trenes": {"n" + k: v for k, v in idx.items()}}, fh, ensure_ascii=False, separators=(",", ":"))
