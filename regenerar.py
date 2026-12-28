@@ -82,6 +82,7 @@ def main():
                     salida["f" + f][lin]["trenes"]["n" + num] = {
                         "d": f"{primero} - {ultimo}",
                         "p": [[p[1], p[2]] for p in ps],
+                        "q": "|".join(p[1] for p in ps),
                     }
         obj = {"nucleo": nuc, "generado": hoy.isoformat(), "paradas": paradas[nuc], "fechas": salida}
         with open(f"cer_{nuc}.json", "w", encoding="utf-8") as fh:
@@ -111,7 +112,8 @@ def main():
                 continue
             ps = sorted(ps)
             ave[num] = {"d": f"{st2.get(ps[0][1], ps[0][1])} - {st2.get(ps[-1][1], ps[-1][1])}",
-                        "p": [["s" + p[1], p[2]] for p in ps]}
+                        "p": [["s" + p[1], p[2]] for p in ps],
+                        "q": "|".join("s" + p[1] for p in ps)}
         with open("ave_lleida_bcn.json", "w", encoding="utf-8") as fh:
             json.dump({"generado": hoy.isoformat(), "trenes": {"n" + k: v for k, v in ave.items()}}, fh, ensure_ascii=False, separators=(",", ":"))
         print("AVE:", len(ave), "trenes")
