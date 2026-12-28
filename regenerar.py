@@ -104,7 +104,7 @@ def main():
                                 d = parr[j][0]
                                 if d not in orig[o]:
                                     orig[o][d] = []
-                                orig[o][d].append([parr[i][1], parr[j][1], num])
+                                orig[o][d].append([parr[i][1].zfill(5), parr[j][1].zfill(5), num])
                 for o in orig:
                     for d in orig[o]:
                         orig[o][d].sort()
@@ -157,7 +157,7 @@ def main():
                         d = parr[j][0]
                         if d not in orig[o]:
                             orig[o][d] = []
-                        orig[o][d].append([parr[i][1], parr[j][1], num])
+                        orig[o][d].append([parr[i][1].zfill(5), parr[j][1].zfill(5), num])
             for o in orig:
                 for d in orig[o]:
                     orig[o][d].sort()
