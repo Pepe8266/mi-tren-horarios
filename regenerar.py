@@ -89,23 +89,22 @@ def main():
             json.dump(obj, fh, ensure_ascii=False, separators=(",", ":"))
         print("cer_" + nuc + ".json", len(salida), "fechas")
         try:
-            for f, lineas in fechasn.items():
+            for fk, linobj in salida.items():
                 dlin = {}
-                for lin, trenes in lineas.items():
+                for lin, lobj in linobj.items():
                     uu = []
                     trs = {}
-                    for num, v in trenes.items():
-                        ps = [p for p in sorted(v["p"], key=lambda x: x[2])]
-                        parr = [[p[0], p[1]] for p in ps]
-                        for p in parr:
-                            if p[0] not in uu:
-                                uu.append(p[0])
-                        trs["n" + num] = {"p": parr, "q": "|".join([p[0] for p in parr])}
+                    for num, tobj in lobj["trenes"].items():
+                        parr = tobj["p"]
+                        for pp in parr:
+                            if pp[0] not in uu:
+                                uu.append(pp[0])
+                        trs[num] = {"p": parr, "q": "|".join([pp[0] for pp in parr])}
                     dlin[lin] = {"u": "|".join(uu), "trenes": trs}
-                dd = {"nucleo": nuc, "fecha": f, "paradas": paradas[nuc], "lineas": dlin}
-                with open(f"d_{nuc}_{f}.json", "w", encoding="utf-8") as fh:
+                dd = {"nucleo": nuc, "fecha": fk, "paradas": paradas[nuc], "lineas": dlin}
+                with open("d_" + nuc + "_" + fk + ".json", "w", encoding="utf-8") as fh:
                     json.dump(dd, fh, ensure_ascii=False, separators=(",", ":"))
-            print("diarios " + nuc + ": " + str(len(fechasn)))
+            print("diarios " + nuc + ": " + str(len(salida)))
         except Exception as e:
             print("AVISO diarios:", e)
 
