@@ -143,6 +143,29 @@ def main():
         with open("ave_lleida_bcn.json", "w", encoding="utf-8") as fh:
             json.dump({"generado": hoy.isoformat(), "trenes": {"n" + k: v for k, v in ave.items()}}, fh, ensure_ascii=False, separators=(",", ":"))
         print("AVE:", len(ave), "trenes")
+        try:
+            nombres_ave = {vv: "s" + kk for kk, vv in st2.items()}
+            orig = {}
+            for num, v2 in ave.items():
+                parr = v2["p"]
+                m = len(parr)
+                for i in range(m - 1):
+                    o = parr[i][0]
+                    if o not in orig:
+                        orig[o] = {}
+                    for j in range(i + 1, m):
+                        d = parr[j][0]
+                        if d not in orig[o]:
+                            orig[o][d] = []
+                        orig[o][d].append([parr[i][1], parr[j][1], num])
+            for o in orig:
+                for d in orig[o]:
+                    orig[o][d].sort()
+            with open("s_ave.json", "w", encoding="utf-8") as fh:
+                json.dump({"nombres": nombres_ave, "origenes": orig}, fh, ensure_ascii=False, separators=(",", ":"))
+            print("indice AVE ok")
+        except Exception as e:
+            print("AVISO indice AVE:", e)
     except Exception as e:
         print("AVISO: no se pudo regenerar AVE/LD:", e)
 
