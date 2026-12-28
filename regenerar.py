@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""Regenera los horarios JSON de Mi Tren desde los GTFS publicos de Renfe.
+
+Escribe en el directorio actual: cer_<nucleo>.json, indice_trenes.json,
+ld_paradas.json y ave_lleida_bcn.json.
+"""
+import csv, json, os, sys, collections, datetime, urllib.request, zipfile, io
+
+CER = "https://ssl.renfe.com/ftransit/Fichero_CER_FOMENTO/fomento_transit.zip"
+AVLD = "https://ssl.renfe.com/gtransit/Fichero_AV_LD/google_transit.zip"
+DIAS = 14
+
+def descargar(url):
+    with urllib.request.urlopen(url, timeout=180) as r:
+        return zipfile.ZipFile(io.BytesIO(r.read()))
+
+def dr(z, nombre):
+    f = io.TextIOWrapper(z.open(nombre), encoding="utf-8-sig")
+    rd = csv.DictReader(f)
+    rd.fieldnames = [x.strip() for x in rd.fieldnames]
+    return rd
+
+def main():
+    print("descargando Cercanias...")
+    z = descargar(CER)
+    routes = {r["route_id"].strip(): (r.get("route_short_name") or "").strip() for r in dr(z, "routes.txt")}
+    stops = {s["stop_id"].strip(): s["stop_name"].strip() for s in dr(z, "stops.txt")}
+    cal = list(dr(z, "calendar.txt"))
+    svc = {c["service_id"]: c["start_date"] for c in cal}
+    hoy = datetime.date.today()
+    ventana = {(hoy + datetime.timedelta(days=i)).strftime("%Y%m%d") for i in range(DIAS)}
+    fechas = sorted(f for f in set(svc.values()) if f in ventana)
+    print("fechas en ventana:", fechas)
+
+    trips = {}
+    for t in dr(z, "trips.txt"):
+        rid = t["route_id"].strip()
+        if rid in routes:
+            trips[t["trip_id"].strip()] = (rid, t["service_id"].strip())
+
+    idx = {}
+    for tid, (rid, sv) in trips.items():
+        num = tid[5:10]
+        if num not in idx:
+            idx[num] = [rid[:2], routes[rid]]
+
+    porfecha = collections.defaultdict(lambda: collections.defaultdict(lambda: collections.defaultdict(dict)))
+    paradas = collections.defaultdict(dict)
+    for row in dr(z, "stop_times.txt"):
+        tid = row["trip_id"].strip()
+        if tid not in trips:
+            continue
+        sv = trips[tid][1]
+        f = svc.get(sv)
+        if f not in fechas:
+            continue
+        rid = trips[tid][0]
+        num, lin, nuc = tid[5:10], routes[rid], rid[:2]
+        if num in porfecha[nuc][f].setdefault(lin, {}):
+            continue
+        sid = row["stop_id"].strip()
+        hora = (row["arrival_time"] or row["departure_time"]).strip()[:5]
+        e = porfecha[nuc][f][lin].setdefault(num, {"d": "", "p": []})
+        e["p"].append(("s" + sid, hora, int(row["stop_sequence"])))
+        paradas[nuc]["s" + sid] = stops.get(sid, sid)
+
+    for nuc, fechasn in porfecha.items():
+        salida = {}
+        for f, lineas in fechasn.items():
+            salida["f" + f] = {}
+            for lin, trenes in lineas.items():
+                salida["f" + f][lin] = {"trenes": {}}
+                for num, v in trenes.items():
+                    ps = [p for p in sorted(v["p"], key=lambda x: x[2])]
+                    primero = stops.get(ps[0][0][1:], ps[0][0])
+                    ultimo = stops.get(ps[-1][0][1:], ps[-1][0])
+                    salida["f" + f][lin]["trenes"]["n" + num] = {
+                        "d": f"{primero} - {ultimo}",
+                        "p": [[p[0], p[1]] for p in ps],
+                    }
+        obj = {"nucleo": nuc, "generado": hoy.isoformat(), "paradas": paradas[nuc], "fechas": salida}
+        with open(f"cer_{nuc}.json", "w", encoding="utf-8") as fh:
+            json.dump(obj, fh, ensure_ascii=False, separators=(",", ":"))
+        print("cer_" + nuc + ".json", len(salida), "fechas")
+
+    with open("indice_trenes.json", "w", encoding="utf-8") as fh:
+        json.dump({"generado": hoy.isoformat(), "trenes": {"n" + k: v for k, v in idx.items()}}, fh, ensure_ascii=False, separators=(",", ":"))
+
+    print("descargando AVE/LD...")
+    try:
+        z2 = descargar(AVLD)
+        st2 = {s["stop_id"].strip(): s["stop_name"].strip() for s in dr(z2, "stops.txt")}
+        with open("ld_paradas.json", "w", encoding="utf-8") as fh:
+            json.dump({"generado": hoy.isoformat(), "paradas": {"s" + k: v for k, v in st2.items()}}, fh, ensure_ascii=False, separators=(",", ":"))
+        per = collections.defaultdict(list)
+        for row in dr(z2, "stop_times.txt"):
+            per[row["trip_id"].strip()].append((int(row["stop_sequence"]), row["stop_id"].strip(),
+                                                (row["arrival_time"] or row["departure_time"]).strip()[:5]))
+        ave = {}
+        for tid, ps in per.items():
+            ids = {p[1] for p in ps}
+            if not {"78400", "71801"} <= ids:
+                continue
+            num = tid[:5]
+            if num in ave:
+                continue
+            ps = sorted(ps)
+            ave[num] = {"d": f"{st2.get(ps[0][1], ps[0][1])} - {st2.get(ps[-1][1], ps[-1][1])}",
+                        "p": [["s" + p[1], p[2]] for p in ps]}
+        with open("ave_lleida_bcn.json", "w", encoding="utf-8") as fh:
+            json.dump({"generado": hoy.isoformat(), "trenes": {"n" + k: v for k, v in ave.items()}}, fh, ensure_ascii=False, separators=(",", ":"))
+        print("AVE:", len(ave), "trenes")
+    except Exception as e:
+        print("AVISO: no se pudo regenerar AVE/LD:", e)
+
+if __name__ == "__main__":
+    sys.exit(main())
