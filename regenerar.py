@@ -88,6 +88,26 @@ def main():
         with open(f"cer_{nuc}.json", "w", encoding="utf-8") as fh:
             json.dump(obj, fh, ensure_ascii=False, separators=(",", ":"))
         print("cer_" + nuc + ".json", len(salida), "fechas")
+        try:
+            for f, lineas in fechasn.items():
+                dlin = {}
+                for lin, trenes in lineas.items():
+                    uu = []
+                    trs = {}
+                    for num, v in trenes.items():
+                        ps = [p for p in sorted(v["p"], key=lambda x: x[2])]
+                        parr = [[p[0], p[1]] for p in ps]
+                        for p in parr:
+                            if p[0] not in uu:
+                                uu.append(p[0])
+                        trs["n" + num] = {"p": parr, "q": "|".join([p[0] for p in parr])}
+                    dlin[lin] = {"u": "|".join(uu), "trenes": trs}
+                dd = {"nucleo": nuc, "fecha": f, "paradas": paradas[nuc], "lineas": dlin}
+                with open(f"d_{nuc}_{f}.json", "w", encoding="utf-8") as fh:
+                    json.dump(dd, fh, ensure_ascii=False, separators=(",", ":"))
+            print("diarios " + nuc + ": " + str(len(fechasn)))
+        except Exception as e:
+            print("AVISO diarios:", e)
 
     with open("indice_trenes.json", "w", encoding="utf-8") as fh:
         json.dump({"generado": hoy.isoformat(), "trenes": {"n" + k: v for k, v in idx.items()}}, fh, ensure_ascii=False, separators=(",", ":"))
