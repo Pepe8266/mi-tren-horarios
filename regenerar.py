@@ -10,6 +10,12 @@ CER = "https://ssl.renfe.com/ftransit/Fichero_CER_FOMENTO/fomento_transit.zip"
 AVLD = "https://ssl.renfe.com/gtransit/Fichero_AV_LD/google_transit.zip"
 DIAS = 14
 
+def hm(s):
+    p = str(s).strip().split(":")
+    if len(p) < 2:
+        return "00:00"
+    return p[0].zfill(2) + ":" + p[1].zfill(2)
+
 def descargar(url):
     with urllib.request.urlopen(url, timeout=180) as r:
         return zipfile.ZipFile(io.BytesIO(r.read()))
@@ -104,7 +110,7 @@ def main():
                                 d = parr[j][0]
                                 if d not in orig[o]:
                                     orig[o][d] = []
-                                orig[o][d].append([parr[i][1].zfill(5), parr[j][1].zfill(5), num])
+                                orig[o][d].append([hm(parr[i][1]), hm(parr[j][1]), num])
                 for o in orig:
                     for d in orig[o]:
                         orig[o][d].sort()
@@ -157,7 +163,7 @@ def main():
                         d = parr[j][0]
                         if d not in orig[o]:
                             orig[o][d] = []
-                        orig[o][d].append([parr[i][1].zfill(5), parr[j][1].zfill(5), num])
+                        orig[o][d].append([hm(parr[i][1]), hm(parr[j][1]), num])
             for o in orig:
                 for d in orig[o]:
                     orig[o][d].sort()
