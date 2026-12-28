@@ -81,7 +81,7 @@ def main():
                     ultimo = stops.get(ps[-1][1][1:], ps[-1][1])
                     salida["f" + f][lin]["trenes"]["n" + num] = {
                         "d": f"{primero} - {ultimo}",
-                        "p": [[p[0], p[1]] for p in ps],
+                        "p": [[p[1], p[2]] for p in ps],
                     }
         obj = {"nucleo": nuc, "generado": hoy.isoformat(), "paradas": paradas[nuc], "fechas": salida}
         with open(f"cer_{nuc}.json", "w", encoding="utf-8") as fh:
