@@ -2,15 +2,36 @@
 <html lang="es"><head><meta charset="utf-8"><title>Horarios Renfe para Mi Tren</title></head>
 <body>
 <h1>Horarios Renfe para Mi Tren</h1>
-<p>Horarios oficiales de Renfe Cercanías (Rodalies Barcelona) y catálogo de estaciones de AVE y Larga Distancia,
-en formato JSON ligero, para que la aplicación Mi Tren los consulte bajo demanda.</p>
+<p>Horarios oficiales de Renfe en formato JSON ligero, para que la aplicación Mi Tren consulte el horario de una línea
+cuando alguien da de alta su tren, sin guardar horarios dentro de la aplicación.</p>
+<h2>Cercanías (todas las líneas, por núcleo)</h2>
 <ul>
-  <li><a href="r1.json">r1.json</a> — línea R1</li>
-  <li><a href="r2.json">r2.json</a> — línea R2</li>
-  <li><a href="r4.json">r4.json</a> — línea R4</li>
-  <li><a href="ld_paradas.json">ld_paradas.json</a> — estaciones AVE / Larga Distancia</li>
+  <li><a href="cer_10.json">cer_10.json</a> — Cercanías núcleo 10 (Madrid)</li>
+  <li><a href="cer_20.json">cer_20.json</a> — Cercanías núcleo 20 (Sevilla)</li>
+  <li><a href="cer_30.json">cer_30.json</a> — Cercanías núcleo 30 (Valencia)</li>
+  <li><a href="cer_31.json">cer_31.json</a> — Cercanías núcleo 31 (Murcia/Alicante)</li>
+  <li><a href="cer_32.json">cer_32.json</a> — Cercanías núcleo 32 (Alicante)</li>
+  <li><a href="cer_40.json">cer_40.json</a> — Cercanías núcleo 40 (Bilbao)</li>
+  <li><a href="cer_41.json">cer_41.json</a> — Cercanías núcleo 41 (San Sebastián)</li>
+  <li><a href="cer_45.json">cer_45.json</a> — Cercanías núcleo 45 (Santander)</li>
+  <li><a href="cer_46.json">cer_46.json</a> — Cercanías núcleo 46 (León)</li>
+  <li><a href="cer_47.json">cer_47.json</a> — Cercanías núcleo 47 (Asturias)</li>
+  <li><a href="cer_51.json">cer_51.json</a> — Cercanías núcleo 51 (Barcelona)</li>
+  <li><a href="cer_60.json">cer_60.json</a> — Cercanías núcleo 60 (Zaragoza)</li>
+  <li><a href="cer_61.json">cer_61.json</a> — Cercanías núcleo 61 (Huesca)</li>
+  <li><a href="cer_62.json">cer_62.json</a> — Cercanías núcleo 62 (Navarra)</li>
+  <li><a href="cer_70.json">cer_70.json</a> — Cercanías núcleo 70 (Málaga)</li>
 </ul>
-<p>Datos de origen: Renfe Operadora, publicados como datos abiertos (GTFS) en
+<h2>AVE y Larga Distancia</h2>
+<ul>
+  <li><a href="ave_lleida_bcn.json">ave_lleida_bcn.json</a> — trenes AVE con parada en Lleida-Pirineus y Barcelona-Sants</li>
+  <li><a href="ld_paradas.json">ld_paradas.json</a> — catálogo de estaciones de AVE y Larga Distancia</li>
+</ul>
+<h2>Otros</h2>
+<ul>
+  <li><a href="r1.json">r1.json</a>, <a href="r2.json">r2.json</a>, <a href="r4.json">r4.json</a> — extractos de Rodalies Barcelona (se conservan por compatibilidad)</li>
+</ul>
+<p>Datos de origen: Renfe Operadora, datos abiertos (GTFS) en
 <a href="https://data.renfe.com/">data.renfe.com</a> y <a href="https://ssl.renfe.com/">ssl.renfe.com</a>.
-Se regeneran cuando Renfe publica nuevos horarios.</p>
+Un día laborable tipo (13 de enero de 2027). Se regeneran cuando Renfe publica horarios nuevos.</p>
 </body></html>
